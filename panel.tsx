@@ -5,6 +5,7 @@ import type { LabContentData } from "@/lib/lab-content";
 import { trackLabProjectOpen } from "@/lib/lab-analytics";
 
 import styles from "./lab.module.css";
+import { ramsCatalogProject } from "./rams/catalog";
 import type { LabProject } from "./projects";
 import { Wordmark } from "./wordmark";
 
@@ -151,18 +152,22 @@ export function ProjectCard({
     );
   }
 
-  return (
-    <Link
-      className={styles.card}
-      data-variant="project"
-      style={style}
-      href={`/${project.slug}`}
-      aria-label={ariaLabel}
-      onFocus={onFocusCard}
-      data-analytics-project={project.slug}
-      onClick={() => trackLabProjectOpen(project.slug, `/${project.slug}`)}
-    >
-      {body}
-    </Link>
-  );
+  const href = `/${project.slug}`;
+  const props = {
+    className: styles.card,
+    "data-variant": "project",
+    style,
+    href,
+    "aria-label": ariaLabel,
+    onFocus: onFocusCard,
+    "data-analytics-project": project.slug,
+    onClick: () => trackLabProjectOpen(project.slug, href),
+  };
+
+  // The static catalog owns its document and hash routing.
+  if (project.slug === ramsCatalogProject.slug) {
+    return <a {...props}>{body}</a>;
+  }
+
+  return <Link {...props}>{body}</Link>;
 }

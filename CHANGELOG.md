@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add RAMS as a Lab experiment using the pinned public catalog build.
+
 - Amélie: point Open Graph and Twitter images to the existing public
   `/lab/amelie/assets/og.jpg` asset while keeping the canonical page URL.
 
