@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open the RAMS catalog on its first navigation section.
+
 - Add RAMS as a Lab experiment using the pinned public catalog build.
 
 - Amélie: point Open Graph and Twitter images to the existing public
