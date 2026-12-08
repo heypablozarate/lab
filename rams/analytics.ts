@@ -9,12 +9,13 @@ import {
   setPublicAnalyticsDocumentEligibility,
 } from "@/lib/public-analytics";
 
-// Hash routes and embedded previews are part of the same Lab experiment.
+// Count the introduction and catalog as separate documents. Catalog hash navigation and embedded previews do not send another pageview.
 const page = new URL(window.location.href);
 page.hash = "";
 if (
   window.top === window &&
-  page.pathname === "/rams" &&
+  (page.pathname === "/rams" || page.pathname === "/rams/catalog") &&
+  !document.documentElement.hasAttribute("data-rams-catalog-redirect") &&
   isPublicAnalyticsUrl(page) &&
   !isGoogleAnalyticsCollectionDisabled()
 ) {

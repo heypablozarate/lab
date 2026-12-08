@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 
 export async function GET() {
   const html = await readFile(
-    join(process.cwd(), "src/app/lab/rams/.generated/index.html"),
+    join(process.cwd(), "src/app/lab/rams/.generated/intro.html"),
     "utf8",
   );
   return new Response(html, {
