@@ -164,8 +164,8 @@ export function ProjectCard({
     onClick: () => trackLabProjectOpen(project.slug, href),
   };
 
-  // The static catalog owns its document and hash routing.
-  if (project.slug === ramsCatalogProject.slug) {
+  // These static experiences own their HTML documents and load outside the Next router.
+  if (project.slug === ramsCatalogProject.slug || project.slug === "humedad") {
     return <a {...props}>{body}</a>;
   }
 
