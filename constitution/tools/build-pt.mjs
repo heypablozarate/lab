@@ -55,6 +55,7 @@ html = html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
 });
 // Keep source credit without inventing a translator identity or a licence.
 html = once(html, '</footer>', '<p class="foot-small">Versão em português revisada a partir de uma <a href="https://constitutiondesign.vercel.app/">tradução da comunidade</a>.</p>\n</footer>');
+html = once(html, 'href="/taste" lang="en">Thoughts on Taste</a>', 'href="/pt/taste">Notas sobre o gosto</a>');
 html = html.replace(/(href|src)="assets\//g, '$1="../assets/');
 html = once(html, "l.href = 'assets/fonts/' + f;", "l.href = '../assets/fonts/' + f;");
 html = once(html, 'data-lang="en" aria-pressed="true"', 'data-lang="en" aria-pressed="false"');

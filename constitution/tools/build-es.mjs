@@ -181,6 +181,7 @@ function buildSpanish(english) {
   });
 
   // The page lives one folder down; /es and es/index.html both resolve ../assets.
+  html = once(html, 'href="/taste" lang="en">Thoughts on Taste</a>', 'href="/es/taste">Apuntes sobre el gusto</a>');
   html = html.replace(/(href|src)="assets\//g, '$1="../assets/');
   html = once(html, "l.href = 'assets/fonts/' + f;", "l.href = '../assets/fonts/' + f;");
 

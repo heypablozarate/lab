@@ -43,3 +43,16 @@ Static source of the essay published at https://constitution.design/.
   retain their existing meaning and geometry. `assets/js/i18n.js` supplies the
   Portuguese labels. The Portuguese fallback and social card are rendered from
   this project's own page and assets, not copied from the contribution.
+
+## Thoughts on Taste
+
+The editions at `/taste`, `/es/taste` and `/pt/taste` use the Markdown files,
+views and client sources in `tools/taste/`. Build from the parent checkout with
+`node src/app/lab/constitution/tools/build-taste.mjs --mirror`. Add `--check`
+to verify generated pages, bundles and their mirrors without writing files.
+Run `prepare-images.mjs` in `tools/taste/` only when changing photo masters.
+The three editions share `taste/og.jpg`. After replacing the 1200 × 630 JPEG,
+rebuild with `--mirror` to refresh the image URL in all three languages.
+Keep the licensed fonts in the private parent. The exercise API, voter data
+and original 3D scenes stay outside this tree. Review instructions are in
+the parent repository's `docs/surfaces/lab.md`.

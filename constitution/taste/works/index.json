@@ -1,0 +1,152 @@
+[
+  {
+    "id": "cn-1954",
+    "kind": "mark",
+    "name": "Canadian National Railways",
+    "year": "1954",
+    "author": "Canadian National Railway Company",
+    "source": "Marca comercial · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Canadian_National_Railways_Logo_(1954).svg",
+    "file": "cn-1954.svg"
+  },
+  {
+    "id": "walkman-2000",
+    "kind": "mark",
+    "name": "Walkman",
+    "year": "2000",
+    "author": "Sony",
+    "source": "SVG Connum · Marca comercial · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Walkman_logo_(2000).svg",
+    "file": "walkman-2000.svg"
+  },
+  {
+    "id": "ypf",
+    "kind": "mark",
+    "name": "YPF",
+    "year": "s. f.",
+    "author": "YPF S.A.",
+    "source": "Marca comercial · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:YPF_S.A._logo.svg",
+    "file": "ypf.svg"
+  },
+  {
+    "id": "fedex",
+    "kind": "mark",
+    "name": "FedEx Express",
+    "year": "1994",
+    "author": "Lindon Leader · Landor",
+    "source": "FedEx Express · Marca comercial · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:FedEx_Express.svg",
+    "file": "fedex.svg"
+  },
+  {
+    "id": "cn-1960",
+    "kind": "mark",
+    "name": "CN",
+    "year": "1960",
+    "author": "Allan Fleming",
+    "source": "Canadian National · Marca comercial · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:CN_Railway_logo.svg",
+    "file": "cn-1960.svg"
+  },
+  {
+    "id": "braun-sk4",
+    "kind": "object",
+    "name": "Braun Phonosuper SK 4",
+    "year": "1956",
+    "author": "Dieter Rams & Hans Gugelot",
+    "source": "Foto © SchmittDingden · Wikimedia Commons · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · WebP, redimensionada",
+    "url": "https://commons.wikimedia.org/wiki/File:Braun_Phonosuper_SK4.png",
+    "file": "braun-sk4.webp"
+  },
+  {
+    "id": "sony-wm28",
+    "kind": "object",
+    "name": "Walkman WM-28",
+    "year": "1985",
+    "author": "Sony",
+    "source": "Foto Retired electrician · Wikimedia Commons · CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/ · WebP, redimensionada",
+    "url": "https://commons.wikimedia.org/wiki/File:Sony_Walkman_WM-28_(1).jpg",
+    "file": "sony-wm28.webp"
+  },
+  {
+    "id": "juicy-salif",
+    "kind": "object",
+    "name": "Juicy Salif",
+    "year": "1990",
+    "author": "Philippe Starck · Alessi",
+    "source": "Foto © Sailko · Wikimedia Commons · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ · WebP, redimensionada",
+    "url": "https://commons.wikimedia.org/wiki/File:Philippe_starck_per_alessi_spa.%2C_spremiagrumi_juicy_salif%2C_1990.jpg",
+    "file": "juicy-salif.webp"
+  },
+  {
+    "id": "nintendo-64",
+    "kind": "object",
+    "name": "Nintendo 64",
+    "year": "1996",
+    "author": "Nintendo",
+    "source": "Foto Evan-Amos · Wikimedia Commons · Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:N64-Console-Set.jpg",
+    "file": "nintendo-64.webp"
+  },
+  {
+    "id": "macintosh-128k",
+    "kind": "object",
+    "name": "Macintosh 128K",
+    "year": "1984",
+    "author": "Apple · Steve Jobs & Jerry Manock",
+    "source": "Foto © Marco Meli · All About Apple Museum · Wikimedia Commons · CC BY-SA 2.5 IT · https://creativecommons.org/licenses/by-sa/2.5/it/",
+    "url": "https://commons.wikimedia.org/wiki/File:Macintosh_128k.jpg",
+    "file": "macintosh-128k.jpg"
+  },
+  {
+    "id": "la-goulue",
+    "kind": "poster",
+    "name": "Moulin Rouge – La Goulue",
+    "year": "1891",
+    "author": "Henri de Toulouse-Lautrec",
+    "source": "The Metropolitan Museum of Art · Wikimedia Commons · CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Henri_de_Toulouse-Lautrec%2C_Moulin_Rouge_-_La_Goulue%2C_1891_-_The_Metropolitan_Museum_of_Art.jpg",
+    "file": "la-goulue.webp"
+  },
+  {
+    "id": "teeth",
+    "kind": "poster",
+    "name": "Keep Your Teeth Clean",
+    "year": "1936–1938",
+    "author": "Federal Art Project · Rochester",
+    "source": "Library of Congress · WPA · LC-DIG-ppmsca-38343 · Dominio público",
+    "url": "https://www.loc.gov/pictures/resource/ppmsca.38343/?co=wpapos",
+    "file": "teeth.jpg"
+  },
+  {
+    "id": "bands",
+    "kind": "poster",
+    "name": "Bands on Parade",
+    "year": "1940",
+    "author": "Illinois WPA Art Project · Chicago",
+    "source": "Library of Congress · LC-USZC2-5169 · Wikimedia Commons · Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:Bands_on_parade_LCCN98508363.jpg",
+    "file": "bands.jpg"
+  },
+  {
+    "id": "chat-noir",
+    "kind": "poster",
+    "name": "Tournée du Chat Noir",
+    "year": "1896",
+    "author": "Théophile-Alexandre Steinlen",
+    "source": "Zimmerli Art Museum · Rutgers University · Google Art Project · Wikimedia Commons · Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile-Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_de_Rodolphe_Salis_%28Tour_of_Rodolphe_Salis%27_Chat_Noir%29_-_Google_Art_Project.jpg",
+    "file": "chat-noir.webp"
+  },
+  {
+    "id": "we-can-do-it",
+    "kind": "poster",
+    "name": "We Can Do It!",
+    "year": "1942–1943",
+    "author": "J. Howard Miller",
+    "source": "National Archives and Records Administration · 535413 · Restauración de Adam Cuerden · Wikimedia Commons · Dominio público en EE. UU.",
+    "url": "https://commons.wikimedia.org/wiki/File:We_Can_Do_It!_NARA_535413_-_Restoration_2.jpg",
+    "file": "we-can-do-it.webp"
+  }
+]
