@@ -191,7 +191,7 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
  }
  return {
 
-  seek(n,start=-1,still){
+  seek(n,start=-1,still,next){
    if(api?.jumping)return
    const slow=constrained(),pitch=economise()?24:6
    const k=slow?clamp(n>=end-2?end:Math.round(n/pitch)*pitch,0,end):clamp(Math.round(n),0,end)
@@ -209,13 +209,13 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
      }
    }
    surface.dataset.target=k
-   const distance=Math.abs(k-wanted)
-   const predict=active&&!slow&&distance>1&&distance<=24
    sign=Math.sign(k-wanted)||sign;wanted=k;active=true
+   const stride=(Math.round(next)-k)*sign
+   const predict=!slow&&stride>1&&stride<=24
    // Predict at most one pack ahead, including discrete wheel steps.
    // Decode only existing bytes. A prediction never starts a download.
    offsets=predict
-     ?[0,distance*sign,(distance-1)*sign,(distance+1)*sign]
+     ?[0,stride*sign,(stride-1)*sign,(stride+1)*sign]
      :[0,sign,-sign,2*sign,3*sign,-sign*2,4*sign,5*sign,-3*sign].slice(0,limit-1)
    const section=sectionOf(k)
    cancelFar(slow?0:2)
@@ -261,7 +261,7 @@ export function projector(api){
  const page=$('.cover-page'),toc=$('.toc'),destination=$('.forme',toc),pass=$('.gate')
  const plate=negative($('.track'),holder,{api}),opening=$('.title-group')
  const indexPlate=$('.lockup',toc)
- let presented=0,origin=null,atIndex=false
+ let presented=0,origin=null,atIndex=false,previous=0
  grainTrack(film,page,time=>{presented=clamp(Math.round(time*30),0,96)})
  const ratio=1132/1920
  let deep=!!location.hash&&location.hash!=='#cover'&&!!document.getElementById(location.hash.slice(1))
@@ -423,9 +423,13 @@ export function projector(api){
    place(holder,x,y,w)
    if(!reduced&&!out&&!api.jumping&&!deep){
      if(t>0&&t<1&&origin!==null){
-       plate.seek(entryFrame(origin,t,portrait),atIndex?286:origin,atIndex?indexPlate:null)
+       // Predict in scroll space. Equal wheel steps can span different
+       // frame counts as the lens moves. Only the current position is drawn.
+       const next=entryFrame(origin,t+(t-previous),portrait)
+       plate.seek(entryFrame(origin,t,portrait),atIndex?286:origin,atIndex?indexPlate:null,next)
      }else plate.idle()
    }
+   previous=t
    atIndex=t===1
    const fade=smooth(t,.003,.109)
    show(1-fade,reduced?1:smooth(t,.894,.995),atIndex,smooth(t,.824,.927))
