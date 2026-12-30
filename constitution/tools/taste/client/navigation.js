@@ -129,7 +129,10 @@ export function navigation(api){
     }
     lang.search=campaign.toString()
     const available=targets()
-    const current=available.filter(c=>c.getBoundingClientRect().top<innerHeight*.34).at(-1)
+    // A chapter and its first scene can start at the same pixel. Keep an
+    // explicit chapter link until the reader actually moves away from it.
+    const anchor=available.find(c=>c.id===location.hash.slice(1)&&Math.abs(c.getBoundingClientRect().top)<1)
+    const current=anchor||available.filter(c=>c.getBoundingClientRect().top<innerHeight*.34).at(-1)
     const near=current?.id
     if(!near||near==='cover'){lang.hash='';return}
     lang.hash='#'+near
