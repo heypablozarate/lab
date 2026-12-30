@@ -595,7 +595,10 @@
  .impact .body{margin:0 0 6svh}
  .impact .rhetorical{font-size:min(9.92vw,69px)}
  /* Safari can show the page above a pinned frame. Keep the opaque backing inside its scene. */
- .rollers,.reconsider{overflow:clip;--top-bleed:0 -20svh 0}
+ .rollers,.reconsider,.academy{overflow:clip;--top-bleed:0 -20svh 0}
+ @media(prefers-reduced-motion:no-preference){
+  .academy-image{box-shadow:var(--top-bleed) #d4b394}
+ }
  .reconsider{display:block}
  .cutting{height:49svh;width:100%;z-index:1;box-shadow:var(--top-bleed) var(--sheet)}
  .care{padding:8svh var(--m) 10svh;min-height:102svh;width:100%;background:var(--sheet);position:relative}

@@ -50,6 +50,11 @@ export function prepareReading(api){
  }
  if(document.readyState==='complete')afterPaint()
  else addEventListener('load',afterPaint,{once:true})
+ // A gesture can preempt the video's first playing event on a cold load.
+ // Start the landing plate then, without waiting for media or page load.
+ if(atStart()&&!api.reduced.matches)addEventListener('scroll',()=>{
+   if(scrollY>0&&scrollY<=cover.offsetHeight&&!api.jumping)preloadIndex()
+ },{once:true,passive:true})
  observe()
  addEventListener('taste:intent',({detail})=>{
    if(detail===front||detail===cover)preloadIndex()

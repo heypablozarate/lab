@@ -1,4 +1,5 @@
 import {sibylFrame} from './ceiling.js'
+import {typeFrame} from './distance.js'
 import {$,all,lerp,clamp,smooth,override} from './motion.js'
 
 // Project an image without stretching. UV is a point in the source, XY the
@@ -295,8 +296,8 @@ export function method(api,negative){
    stacked=width===stageEl.parentElement.clientWidth
    bar=stacked?rail.offsetHeight:0
    origin=stops[0].offsetTop
-   pitch=stops[1].offsetTop-origin
    tail=stops[4].offsetTop
+   pitch=(tail-origin)/4
    for(const [i,link] of letters.entries()){
      rows[i+1]=rows[i]+link.getBoundingClientRect().height
      heights[i]=captions[i].getBoundingClientRect().height
@@ -361,14 +362,13 @@ export function method(api,negative){
      return
    }
    if(timeout){clearTimeout(timeout);timeout=0}
-   const s=clamp((-top-origin)/pitch,0,4)
-   const k=Math.min(3,Math.floor(s)),f=s-k
-   // Keep the lens and the labels on the same curve. Cross the exact
-   // five anchors with a little velocity instead of pausing either side.
-   const p=k+lerp(f,smooth(f),.6)
-   const pull=smooth(-top,tail+h*.065,span-h*1.08)
+   // Labels follow page distance directly. Only the exposure number
+   // compensates for camera speed baked into the original plates.
+   const p=clamp((-top-origin)/pitch,0,4)
+   const k=Math.min(3,Math.floor(p))
+   const pull=clamp((-top-tail)/Math.max(1,span-h-tail))
    const current=Math.round(p)
-   const frame=p*48+54*pull
+   const frame=typeFrame(p,pull)
    // The A is widest. Keep its left serif and both ends of TASTE in frame.
    const natural=height*6/7
    const safe=(height-bar)*6/7*lerp(stacked?2.11:1.86,2.8,pull)
