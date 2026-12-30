@@ -103,3 +103,17 @@ The future belongs to designers who build.
 > Always be shipping.
 The Designer’s Constitution
 A model for rethinking what makes a designer in the age of AI.
+
+## Thoughts on Taste
+
+> You can recognize the quality of something even if you don’t like it one bit. An essay by PabloZarate™.
+
+- [Thoughts on Taste](https://constitution.design/taste) · en
+- [Apuntes sobre el gusto](https://constitution.design/es/taste) · es-AR
+- [Notas sobre o gosto](https://constitution.design/pt/taste) · pt-BR
+
+- [The paradox of quality](https://constitution.design/taste#i)
+- [Mind the Gap](https://constitution.design/taste#ii)
+- [Universal System for Taste Development](https://constitution.design/taste#iii)
+- [How taste deteriorates](https://constitution.design/taste#iv)
+- [What designers are responsible for](https://constitution.design/taste#v)

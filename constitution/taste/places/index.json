@@ -1,0 +1,29 @@
+[
+  {
+    "file": "berlin.webp",
+    "city": "Berlín",
+    "name": "Bonanza Coffee Roasters",
+    "author": "Mathilde Karrèr",
+    "publisher": "We Heart",
+    "url": "https://www.we-heart.com/2016/09/28/bonanza-coffee-roasters-berlin-kreuzberg/",
+    "alt": "Mesa y sillas de madera clara frente a una pared de carpintería y vidrio."
+  },
+  {
+    "file": "ny.webp",
+    "city": "Nueva York",
+    "name": "Irving Farm · West Village",
+    "author": "Kate Glicksberg",
+    "publisher": "Country Floors",
+    "url": "https://www.countryfloors.com/project/irving-farm-coffee-roasters-west-village/",
+    "alt": "Mesa larga con banquetas y una planta frente a la barra de madera."
+  },
+  {
+    "file": "ba.webp",
+    "city": "Buenos Aires",
+    "name": "Hobby Malabia",
+    "author": "Federico Kulekdjian",
+    "publisher": "ArchDaily",
+    "url": "https://www.archdaily.com/es/1032294/hobby-malabia-cafe-cupla-arquitectura-lucia-vallve-and-tomas-mielnikowicz",
+    "alt": "Mesa y bancos de madera junto a un gran ventanal que da a la calle."
+  }
+]

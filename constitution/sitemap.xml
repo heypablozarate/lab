@@ -24,4 +24,25 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://constitution.design/pt"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://constitution.design/"/>
   </url>
+  <url>
+    <loc>https://constitution.design/taste</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://constitution.design/taste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://constitution.design/es/taste"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://constitution.design/pt/taste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://constitution.design/taste"/>
+  </url>
+  <url>
+    <loc>https://constitution.design/es/taste</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://constitution.design/taste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://constitution.design/es/taste"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://constitution.design/pt/taste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://constitution.design/taste"/>
+  </url>
+  <url>
+    <loc>https://constitution.design/pt/taste</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://constitution.design/taste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://constitution.design/es/taste"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://constitution.design/pt/taste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://constitution.design/taste"/>
+  </url>
 </urlset>
