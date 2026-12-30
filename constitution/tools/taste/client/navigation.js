@@ -85,7 +85,7 @@ export function navigation(api){
    if(el!==cover&&cover.classList.contains('show-film'))hideFilm()
    const from=scrollY,d=goTo(el)-from
    if(el===cover&&from>=goTo($('#contents'))-1)api.projection.rewind()
-   if(keep&&el.id&&location.hash!=='#'+el.id)history.pushState(null,'',location.pathname+(el===cover?'':'#'+el.id))
+   if(keep&&el.id&&location.hash!=='#'+el.id)history.pushState(null,'',location.pathname+location.search+(el===cover?'':'#'+el.id))
    const ms=reduced.matches||instant?0:el.id==='contents'&&from<=8?1640:Math.min(1260,540+Math.sqrt(Math.abs(d))*6)
    api.jumping=!!ms&&!withinMethod&&Math.abs(d)>innerHeight*1.2&&!(el===contents&&from<=8)
    dispatchEvent(new CustomEvent('taste:intent',{detail:el}))
@@ -120,6 +120,14 @@ export function navigation(api){
    if(dest){const el=byId(dest.hash.slice(1));if(el){e.preventDefault();jump(el,true,false,dest.hasAttribute("data-choice")?dest:null)}}
    const lang=e.target.closest('[data-locale]')
    if(lang){
+    // Remember an explicit switch only. This preference never applies to the main essay.
+    const secure=location.protocol==='https:'?'; Secure':''
+    try{document.cookie='taste-lang='+encodeURIComponent(lang.dataset.locale)+'; Path=/taste; Max-Age=31536000; SameSite=Lax'+secure}catch{}
+    const campaign=new URLSearchParams()
+    for(const [key,value] of new URLSearchParams(location.search)){
+      if(/^utm_/i.test(key))campaign.append(key,value)
+    }
+    lang.search=campaign.toString()
     const available=targets()
     const current=available.filter(c=>c.getBoundingClientRect().top<innerHeight*.34).at(-1)
     const near=current?.id
@@ -232,7 +240,7 @@ export function navigation(api){
   mustPlay=false;previousButton?.removeAttribute('aria-busy')
   if(menu.open)menu.close()
   scrollTo(0,0)
-  if(!returnTo&&!previousButton?.classList.contains('rewatch'))history.replaceState(null,'',location.pathname)
+  if(!returnTo&&!previousButton?.classList.contains('rewatch'))history.replaceState(null,'',location.pathname+location.search)
   cover.classList.add('show-film')
   rail.classList.add('screening')
   frame.tabIndex=0;frame.removeAttribute('aria-hidden')
@@ -273,7 +281,7 @@ export function navigation(api){
  const share=$('#share')
  const original=share.innerHTML
  share.addEventListener('click',async()=>{
-   const url=location.origin+location.pathname
+   const url='https://constitution.design/taste?lang=auto'
    try{
      if(navigator.share)await navigator.share({title:ui.title,url})
      else{await navigator.clipboard.writeText(url);share.textContent=ui.shared;setTimeout(()=>share.innerHTML=original,1900)}
