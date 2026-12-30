@@ -80,11 +80,22 @@ export function director(reduced){
   shots.get(el).push(cb);recalc()
  }
  window.addEventListener('scroll',draw,{passive:true})
- window.addEventListener('resize',recalc)
+ // Safari resizes the viewport on each tick of its collapsing toolbar.
+ // The two letterpress scenes use svh. While either is nearby, a height
+ // change only needs the live shots. Rotation still remeasures the essay.
+ const opening=$('#cover'),method=$('#method')
+ let viewWidth=innerWidth
+ const resized=()=>{
+   const local=viewWidth===innerWidth&&!reduced.matches&&(live.has(opening)||live.has(method))
+   viewWidth=innerWidth
+   if(local)draw()
+   else recalc()
+ }
+ window.addEventListener('resize',resized)
  window.addEventListener('pageshow',recalc)
  reduced.addEventListener('change',recalc)
  document.fonts.ready.then(recalc)
- const resize=new ResizeObserver(recalc)
+ const resize=new ResizeObserver(resized)
  resize.observe(document.body)
  return {add,draw,recalc}
 }
