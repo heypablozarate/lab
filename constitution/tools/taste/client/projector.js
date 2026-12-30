@@ -1,6 +1,7 @@
 import {$,all,lerp,clamp,smooth,ramp} from './motion.js'
 import {grain,grainTrack} from './stock.js'
 import {constrained,economise} from './link.js'
+import {entryFrame} from './distance.js'
 const base='/taste/film/'
 
 // One camera. Its negative is indexed by shot instead of seeking an
@@ -26,7 +27,7 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
    if(image.close)image.close()
    else image.removeAttribute('src')
  }
- let wanted=offset,shown=-1,sign=1,active=false,jobs=0,epoch=0
+ let wanted=offset,shown=-1,boundary=-1,sign=1,active=false,jobs=0,epoch=0
  let offsets=[0]
  const limit=navigator.deviceMemory<=4||matchMedia('(max-width: 740px)').matches?6:11
  const sectionOf=k=>Math.floor((k-offset)/24)
@@ -133,12 +134,13 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
  }
  function expose(){
    if(!active||shown===wanted)return
-   const direction=Math.sign(wanted-shown)
+   const from=shown<0?boundary:shown
    let nearest=-1,delta=1e5
    for(const k of cache.keys()){
      // A neighbouring exposure can arrive first. Never overshoot and
      // then have to step backwards to show the requested frame.
-     if(shown>=0&&((k-shown)*direction<=0||(k-wanted)*direction>0))continue
+     if(from>=0&&(k<Math.min(from,wanted)||k>Math.max(from,wanted)))continue
+     if(k===shown)continue
      if(Math.abs(k-wanted)<delta){nearest=k;delta=Math.abs(k-wanted)}
    }
    if(nearest===-1)return
@@ -189,11 +191,23 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
  }
  return {
 
-  seek(n){
+  seek(n,start=-1,still){
    if(api?.jumping)return
    const slow=constrained(),pitch=economise()?24:6
    const k=slow?clamp(n>=end-2?end:Math.round(n/pitch)*pitch,0,end):clamp(Math.round(n),0,end)
    if(wanted===k&&active){expose();return}
+   if(!active){
+     boundary=start
+     if(start>=0)wanted=start
+     // On the way back from the index, keep its actual plate on screen
+     // while the first reverse exposure is fetched, even after eviction.
+     if(still?.naturalWidth){
+       ctx.drawImage(still,0,0,surface.width,surface.height)
+       shown=end
+       holder.classList.add('show')
+       surface.dataset.frame=end
+     }
+   }
    surface.dataset.target=k
    const distance=Math.abs(k-wanted)
    const predict=active&&!slow&&distance>1&&distance<=24
@@ -246,7 +260,9 @@ export function projector(api){
  const cover=$('#cover'),holder=$('.chase'),film=$('#type'),letters=$('.legends')
  const page=$('.cover-page'),toc=$('.toc'),destination=$('.forme',toc),pass=$('.gate')
  const plate=negative($('.track'),holder,{api}),opening=$('.title-group')
- grainTrack(film,page)
+ const indexPlate=$('.lockup',toc)
+ let presented=0,origin=null,atIndex=false
+ grainTrack(film,page,time=>{presented=clamp(Math.round(time*30),0,96)})
  const ratio=1132/1920
  let deep=!!location.hash&&location.hash!=='#cover'&&!!document.getElementById(location.hash.slice(1))
  let target,exposed=false,complete=false,timeout=0,passTime=null
@@ -270,7 +286,10 @@ export function projector(api){
    poster.src=base+'96.webp'
    api.draw()
  }
- film.addEventListener('playing',()=>holder.classList.add('running'))
+ film.addEventListener('playing',()=>{
+   if(origin!==null)film.pause()
+   else holder.classList.add('running')
+ })
  function prime(){
    if(preparing)return
    preparing=true
@@ -299,14 +318,14 @@ export function projector(api){
    api.recalc()
  }
  function ready(){
-  if(deep||api.jumping||!exposed||complete||constrained()||api.reduced.matches||document.hidden||cover.classList.contains('show-film')){
+  if(origin!==null||deep||api.jumping||!exposed||complete||constrained()||api.reduced.matches||document.hidden||cover.classList.contains('show-film')){
     if(!film.paused)film.pause()
     return
   }
   if(!primed)return prime()
   if(!film.hasAttribute('src'))film.src=src
   if(film.paused)film.play().catch(error=>{
-    if(error.name==='NotAllowedError'&&film.paused&&!film.currentTime&&exposed)hold()
+    if(origin===null&&error.name==='NotAllowedError'&&film.paused&&!film.currentTime&&exposed)hold()
   })
  }
  function layout(){
@@ -347,6 +366,7 @@ export function projector(api){
  }
  film.onended=()=>{if(film.ended){complete=true;api.draw()}}
  film.onerror=()=>{
+   if(origin!==null)return
    if(src!==film.dataset.url){
      src=film.dataset.url
      film.removeAttribute('src')
@@ -365,38 +385,50 @@ export function projector(api){
  document.fonts.ready.then(mark)
  api.reduced.addEventListener('change',layout)
  navigator.connection?.addEventListener?.('change',layout)
+ // Take the clock away from autoplay on the first real displacement.
+ // A late playing event, metadata or a direction change cannot move the
+ // origin under the reader. The separate, opt-in prelude owns its cut.
+ function takeOver(){
+   if(origin!==null||api.reduced.matches||passTime!==null||cover.classList.contains('show-film'))return
+   origin=complete?96:presented
+   if(!film.paused)film.pause()
+ }
+ addEventListener('scroll',()=>{if(exposed&&scrollY>0)takeOver()},{passive:true})
  layout()
  api.add(cover,({top,height,reduced,out})=>{
    if(passTime!==null)return
    const {width,height:boxH}=target
    const t=reduced?0:clamp(-top/Math.max(1,height-boxH))
    const portrait=width<=boxH&&boxH>460
-   const move=ramp(t,0,.84)
-   const fold=smooth(t,.021,.677)
-   const settle=smooth(t,.659,.987)
+   // A single spatial path through the wide shot to the index. Crossfade
+   // the two directions, not the clock. Their weights sum to t, including
+   // the very first and last pixels of travel.
+   const pivot=portrait?.4:.6,blend=portrait?.15:.28
+   const cross=ramp(t,pivot-blend,pivot+blend)
+   const settle=(blend*cross*cross+Math.max(0,t-pivot-blend))/(1-pivot)
+   const fold=(t-(1-pivot)*settle)/pivot
    const isOpen=top>=0
-   if(!isOpen)deep=false
+   if(!isOpen){deep=false;takeOver()}
+   else if(!api.jumping)origin=null
    if(exposed!==isOpen){exposed=isOpen;ready()}
    if(out){
      if(!timeout)timeout=setTimeout(()=>{plate.release();timeout=0},1800)
    }else if(timeout){clearTimeout(timeout);timeout=0}
    const still=Math.min(width*(width<550?1.095:1.054),boxH*1.72)
    const start=portrait?Math.min(width*1.56,Math.max(width*1.22,boxH*1.075)):Math.max(width,Math.min(width*1.11,boxH/ratio))
-   const w=lerp(Math.exp(lerp(Math.log(start),Math.log(still),fold)),target.w,settle)
-   const x=lerp((width-w)/2-(portrait?.18:.286*(1-width/start))*w*(1-fold),target.x,settle)
-   const y=lerp(boxH*lerp(portrait?.309:.558,.5,fold)-w*ratio*.5,target.y,settle)
+   const w=lerp(start,still,fold)+(target.w-still)*settle
+   const pan=portrait?settle:lerp(t,settle,.15+.6*(origin??0)/96)
+   const x=(width-w)/2-(portrait?.18:.286*(1-width/start))*start*(1-fold)+(target.x+(target.w-width)/2)*pan
+   const y=boxH*lerp(portrait?.309:.558,.5,fold)-w*ratio*.5+(target.y+target.w*ratio*.5-boxH*.5)*settle
    place(holder,x,y,w)
    if(!reduced&&!out&&!api.jumping&&!deep){
-     if(t>0&&settle<1){
-       const current=complete?96:Math.min(96,film.currentTime*30)
-       plate.seek(lerp(current,286,move))
-     }else if(!t){
-       // The video already holds exposure 96. A stationary cover needs no packs.
-       plate.idle()
-     }
+     if(t>0&&t<1&&origin!==null){
+       plate.seek(entryFrame(origin,t,portrait),atIndex?286:origin,atIndex?indexPlate:null)
+     }else plate.idle()
    }
+   atIndex=t===1
    const fade=smooth(t,.003,.109)
-   show(1-fade,reduced?1:smooth(t,.894,.995),!reduced&&settle===1,smooth(t,.824,.927))
+   show(1-fade,reduced?1:smooth(t,.894,.995),atIndex,smooth(t,.824,.927))
    opening.style.translate=fade?'0 '+(-fade*4.2)+'svh':'none'
  })
  // Change the source in the same paint as the scroll jump. A frame of
@@ -410,6 +442,7 @@ export function projector(api){
  // ordinary reverse scroll meets the shot precisely where the reader left it.
  function rewind(){
    deep=false
+   presented=0
    if(api.reduced.matches||constrained()||exposed||film.error||film.readyState<1)return
    film.pause()
    film.currentTime=0

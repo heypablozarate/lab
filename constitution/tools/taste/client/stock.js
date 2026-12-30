@@ -123,7 +123,7 @@ export function grain(plane,seconds){
  const x=offset(2*n),y=offset(2*n+1)
  plane.style.setProperty('--stock-offset','translate3d('+x+'px,'+y+'px,0)')
 }
-export function grainTrack(video,plane){
+export function grainTrack(video,plane,presented){
  let frame=0
  const vfc=!!video.requestVideoFrameCallback
  function stop(){
@@ -136,7 +136,9 @@ export function grainTrack(video,plane){
  function draw(now,info){
    frame=0
    if(quiet.matches||video.paused||video.ended||document.hidden)return
-   grain(plane,info?.mediaTime??video.currentTime)
+   const time=info?.mediaTime??video.currentTime
+   presented?.(time)
+   grain(plane,time)
    frame=vfc?video.requestVideoFrameCallback(draw):requestAnimationFrame(draw)
  }
  function sync(){stop();draw()}
