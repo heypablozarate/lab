@@ -209,9 +209,11 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
      }
    }
    surface.dataset.target=k
-   sign=Math.sign(k-wanted)||sign;wanted=k;active=true
-   const stride=(Math.round(next)-k)*sign
+   sign=Math.sign(k-wanted)||sign
+   // The letter sequence has no camera forecast. Keep its own stride.
+   const stride=next===undefined?(active?Math.abs(k-wanted):0):(Math.round(next)-k)*sign
    const predict=!slow&&stride>1&&stride<=24
+   wanted=k;active=true
    // Predict at most one pack ahead, including discrete wheel steps.
    // Decode only existing bytes. A prediction never starts a download.
    offsets=predict
