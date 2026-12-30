@@ -267,9 +267,8 @@
 .explanation>span:after{content:"";display:block;height:.94em}
 @media(max-aspect-ratio:1/1) and (min-height:461px){
  .method .pin{grid-template-columns:1fr;grid-template-rows:min(45.5svh,max(34svh,calc(55vw + 58px))) 1fr}
- /* Keep the active face in the middle of the visible stone as the rail returns. */
- .block-type>*{transform:translate(-50%,-47.75%);translate:0 0;transition:translate .42s var(--ease)}
- #rail.active:is(:not(.under),:focus-within)~main .block-type>*{translate:0 var(--shift,0px)}
+ /* Keep one optical centre as the navigation comes and goes on reversal. */
+ .block-type>*{transform:translate(-50%,calc(-47.75% + var(--bar) * .25))}
  .framework{padding:3.2svh var(--m) 3.5svh;gap:1.86svh;--action:clamp(17px,min(5.68vw,2.83svh),36px);--explain:clamp(16px,min(4.8vw,2.245svh),28px);--tap:.87svh;--cap:min(8.05vw,4.63svh)}
  .maker h2{padding-left:1.08em;max-width:13em;position:relative;line-height:.993}
  .maker h2 span{position:absolute;left:0;top:.32em;font-size:.45em;display:block}

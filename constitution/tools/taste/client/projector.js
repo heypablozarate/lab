@@ -26,7 +26,8 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
    if(image.close)image.close()
    else image.removeAttribute('src')
  }
- let wanted=offset,shown=-1,sign=1,active=false,tick=0,jobs=0,epoch=0
+ let wanted=offset,shown=-1,sign=1,active=false,jobs=0,epoch=0
+ let offsets=[0]
  const limit=navigator.deviceMemory<=4||matchMedia('(max-width: 740px)').matches?6:11
  const sectionOf=k=>Math.floor((k-offset)/24)
  const ranges=__TASTE_RANGES__[file]
@@ -121,6 +122,9 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
    while(cache.size>limit){
      let worst=-1,dist=-1
      for(const n of cache.keys()){
+       // Keep every exposure pump() can request. In a reversal the current
+       // frame and the next prediction may be several frames apart.
+       if(offsets.includes(n-wanted))continue
        const d=Math.abs(n-wanted-sign)
        if(d>dist){worst=n;dist=d}
      }
@@ -128,7 +132,6 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
    }
  }
  function expose(){
-   tick=0
    if(!active||shown===wanted)return
    const direction=Math.sign(wanted-shown)
    let nearest=-1,delta=1e5
@@ -164,14 +167,15 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
       if(stamp!==epoch){discard(decoded);return}
       cache.set(k,decoded)
       closeFar()
-      if(!tick)tick=requestAnimationFrame(expose)
+      // Share the scroll clock. A late decode and the next scroll event
+      // must not paint two full-resolution canvases in one refresh.
+      if(active&&shown!==wanted)api.draw()
     }catch{encoded.delete(k)}
     finally{pending.delete(k);jobs--;if(active)pump()}
  }
  function pump(){
    if(!active||jobs>=3)return
-   const options=[0,sign,-sign,2*sign,3*sign,-sign*2,4*sign,5*sign,-3*sign].slice(0,limit-1)
-   for(const offset of options){
+   for(const offset of offsets){
      const k=wanted+offset
      if(jobs>=3)break
      if(cache.has(k)||pending.has(k)||!encoded.has(k))continue
@@ -189,9 +193,16 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
    if(api?.jumping)return
    const slow=constrained(),pitch=economise()?24:6
    const k=slow?clamp(n>=end-2?end:Math.round(n/pitch)*pitch,0,end):clamp(Math.round(n),0,end)
-   if(wanted===k&&active)return
+   if(wanted===k&&active){expose();return}
    surface.dataset.target=k
+   const distance=Math.abs(k-wanted)
+   const predict=active&&!slow&&distance>1&&distance<=24
    sign=Math.sign(k-wanted)||sign;wanted=k;active=true
+   // Predict at most one pack ahead, including discrete wheel steps.
+   // Decode only existing bytes. A prediction never starts a download.
+   offsets=predict
+     ?[0,distance*sign,(distance-1)*sign,(distance+1)*sign]
+     :[0,sign,-sign,2*sign,3*sign,-sign*2,4*sign,5*sign,-3*sign].slice(0,limit-1)
    const section=sectionOf(k)
    cancelFar(slow?0:2)
    if(slow)single(k)
@@ -201,12 +212,8 @@ export function negative(surface,holder,{api,offset=96,first=-4,last=7,end=286,f
      if((k%24<4&&sign>0)||(k%24>19&&sign<0))pack(section-sign)
    }
    pump()
-   // seek already runs in the scroll animation frame. Paint a prepared
-   // negative now, instead of slipping one frame behind the camera.
-   if(cache.has(k)){
-     if(tick)cancelAnimationFrame(tick)
-     expose()
-   }else if(!tick)tick=requestAnimationFrame(expose)
+   // Draw the closest prepared exposure now, even on a partial step.
+   expose()
   },
   idle(){active=false;shown=-1;cancelFar(-1);holder.classList.remove('show')},
   release(){

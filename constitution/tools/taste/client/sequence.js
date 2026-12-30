@@ -286,9 +286,17 @@ export function method(api,negative){
  const letters=all('[data-choice]'),verbs=all('.command'),stops=all('.method .stop')
  const home=k=>api.jump(stops[clamp(k,0,4)],true,false,letters[clamp(k,0,4)])
  const list=$('.verbs')
- let move=null,timeout=0,old=-1,stationary=null
+ let move=null,timeout=0,old=-1,stationary=null,dragFrame=0
+ let width=0,height=0,pitch=0,origin=0,tail=0,bar=0,stacked=false
+ const sheet=$('#method')
  const rows=[0],captions=all('.explanation',list),heights=[]
  const metrics=()=>{
+   width=stageEl.clientWidth;height=stageEl.clientHeight
+   stacked=width===stageEl.parentElement.clientWidth
+   bar=stacked?rail.offsetHeight:0
+   origin=stops[0].offsetTop
+   pitch=stops[1].offsetTop-origin
+   tail=stops[4].offsetTop
    for(const [i,link] of letters.entries()){
      rows[i+1]=rows[i]+link.getBoundingClientRect().height
      heights[i]=captions[i].getBoundingClientRect().height
@@ -297,7 +305,7 @@ export function method(api,negative){
    old=-1;api.draw()
  }
  const sizes=new ResizeObserver(metrics)
- for(const a of [...letters,...captions])sizes.observe(a)
+ for(const a of [sheet,stageEl,rail,...letters,...captions])sizes.observe(a)
  metrics()
  list.addEventListener('keydown',e=>{
   if(stationary)return
@@ -306,35 +314,41 @@ export function method(api,negative){
   if(k>=0&&next!=null){e.preventDefault();home(next)}
  })
  stageEl.onpointerdown=e=>{
-  if(e.button||!e.isPrimary||stationary)return
-  // Store the physical position. The camera applies its ease only once.
-  const pitch=stops[1].offsetTop-stops[0].offsetTop
-  const p=clamp(-stops[0].getBoundingClientRect().top/pitch,0,4)
-  move={x:e.clientX,y:e.clientY,id:e.pointerId,p};stageEl.setPointerCapture(e.pointerId)
+  if(e.button||!e.isPrimary||stationary||!pitch||!width)return
+  const top=stops[0].getBoundingClientRect().top
+  move={x:e.clientX,y:e.clientY,id:e.pointerId,p:clamp(-top/pitch,0,4),start:scrollY+top}
+  stageEl.setPointerCapture(e.pointerId)
  }
  stageEl.onpointermove=e=>{
   if(!move||move.id!==e.pointerId)return
   const dx=e.clientX-move.x
-  if(!api.draggingType&&(Math.abs(dx)<7||Math.abs(e.clientY-move.y)>Math.abs(dx)*1.4))return
+  if(!api.draggingType){
+    const dy=Math.abs(e.clientY-move.y)
+    if(Math.max(dy,Math.abs(dx))<7)return
+    // Leave vertical or ambiguous touch gestures to native pan-y, even
+    // when the browser sends more moves before cancelling the pointer.
+    if(Math.abs(dx)<7||Math.abs(dx)<=dy*(e.pointerType==='touch'?1.4:1)){release();return}
+  }
   api.draggingType=true
   move.delta=dx
-  const dest=clamp(move.p-dx/(stageEl.clientWidth*.61),0,4)
-  const offset=stops[0].getBoundingClientRect().top
-  scrollBy(0,offset+(stops[1].offsetTop-stops[0].offsetTop)*dest)
+  if(!dragFrame)dragFrame=requestAnimationFrame(()=>{
+    dragFrame=0
+    if(move)scrollTo(0,move.start+pitch*clamp(move.p-move.delta/(width*.61),0,4))
+  })
  }
  stageEl.onpointerup=e=>{
    if(move?.id===e.pointerId&&Math.abs(move.delta)>=7){
      const dir=Math.sign(move.delta)
-     const to=Math.round(move.p-move.delta/(stageEl.clientWidth*.61))
+     const to=Math.round(move.p-move.delta/(width*.61))
      home(Math.abs(move.delta)>30&&to===Math.round(move.p)?to-dir:to)
    }
    release()
  }
- function release(){move=null;api.draggingType=false}
+ function release(){cancelAnimationFrame(dragFrame);dragFrame=0;move=null;api.draggingType=false}
  stageEl.onpointercancel=stageEl.onlostpointercapture=release
- stage(api,'#method',({top,section,out,reduced,h})=>{
-   const w=stageEl.clientWidth,height=stageEl.clientHeight
-   const still=!w||!height||reduced
+ stage(api,'#method',({top,height:span,out,reduced,h})=>{
+   const w=width
+   const still=!w||!height||!pitch||reduced
    if(still!==stationary){
      stationary=still;old=-1
      letters.forEach((link,i)=>{
@@ -347,19 +361,18 @@ export function method(api,negative){
      return
    }
    if(timeout){clearTimeout(timeout);timeout=0}
-   const s=clamp((-top-stops[0].offsetTop)/(stops[1].offsetTop-stops[0].offsetTop),0,4)
+   const s=clamp((-top-origin)/pitch,0,4)
    const k=Math.min(3,Math.floor(s)),f=s-k
-   const p=k+smooth(f,.117,.883)
-   const pull=smooth(-top,stops[4].offsetTop+h*.218,section.offsetHeight-h*1.08)
+   // Keep the lens and the labels on the same curve. Cross the exact
+   // five anchors with a little velocity instead of pausing either side.
+   const p=k+lerp(f,smooth(f),.6)
+   const pull=smooth(-top,tail+h*.065,span-h*1.08)
    const current=Math.round(p)
    const frame=p*48+54*pull
    // The A is widest. Keep its left serif and both ends of TASTE in frame.
    const natural=height*6/7
-   const stacked=stageEl.clientWidth===stageEl.parentElement.clientWidth
-   const bar=stacked?rail.offsetHeight:0
    const safe=(height-bar)*6/7*lerp(stacked?2.11:1.86,2.8,pull)
    const gate=Math.min(safe,Math.max(w,Math.min(natural,w*lerp(1.336,1.045,pull))))
-   stageEl.style.setProperty('--shift',bar/2+'px')
    stageEl.style.setProperty('--gate',gate+'px')
    stageEl.classList.toggle('letterbox',gate*7/6<height-.25)
    stageEl.classList.toggle('pillarbox',gate<w-.25)
